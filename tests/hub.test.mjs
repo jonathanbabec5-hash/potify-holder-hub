@@ -73,10 +73,16 @@ test('quest approval awards Seeds only once and duplicate submissions rejected',
   const dup=await ctx.request('/api/submissions','POST',{questId:quest.data.id,evidence:'Same evidence repeated'},m);assert.equal(dup.code,409);
   const pending=await ctx.request('/api/admin/submissions','GET',null,a);assert.equal(pending.data.submissions.length,1);
   const id=pending.data.submissions[0].id;
+  const memberBalance = async () => (await ctx.request('/api/me','GET',null,m)).data.seeds;
+  const awardCount = () => ctx.app.db.prepare('SELECT COUNT(*) AS n FROM seed_ledger').get().n;
+  assert.equal(await memberBalance(),0);
+  assert.equal(awardCount(),0);
   const reviewed=await ctx.request('/api/admin/review','POST',{id,decision:'approved',note:'Verified'},a);assert.equal(reviewed.code,200);
+  assert.equal(await memberBalance(),25);
+  assert.equal(awardCount(),1);
   const again=await ctx.request('/api/admin/review','POST',{id,decision:'approved',note:'Repeated'},a);assert.equal(again.code,409);
   const status=await ctx.request('/api/me','GET',null,m);assert.equal(status.data.seeds,25);assert.equal(status.data.submissions[0].status,'approved');
-  const count=ctx.app.db.prepare('SELECT COUNT(*) AS n FROM seed_ledger').get().n;assert.equal(count,1);
+  assert.equal(awardCount(),1);
  }finally{await ctx.stop();}
 });
 

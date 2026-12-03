@@ -4,11 +4,23 @@
 
 | If you are… | Start here | Try this |
 | --- | --- | --- |
-| A community builder | [Try the local beta](#setup-and-usage) | Follow a sample quest and review. |
+| A community builder | [Inspect the duplicate-award fixture](tests/hub.test.mjs#L65) | Follow a sample quest and review. |
 | A developer | [Read the hub tests](tests/hub.test.mjs) | Trace a submission, award and duplicate review. |
 | An identity builder | [Explore the Potify ID pilot](https://github.com/jonathanbabec5-hash/potify-id) | Compare its separate identity model with this beta. |
 
 [Complete repository directory tree](docs/DIRECTORY.md)
+
+## One contribution, one award
+
+The local test **quest approval awards Seeds only once and duplicate submissions rejected** follows one fictional member. Seeds are non-transferable community points.
+
+| Review state | Member balance | Ledger entries for the award |
+| --- | ---: | ---: |
+| Submission awaits review | 0 Seeds | 0 |
+| Organizer approves it | 25 Seeds | 1 |
+| Organizer repeats the approval | 25 Seeds | 1 |
+
+The repeat returns HTTP 409. To reproduce this fixture alone, run `node --test --test-name-pattern="quest approval awards Seeds only once" tests/hub.test.mjs`.
 
 ## Giving credit for the same good deed exactly once
 
